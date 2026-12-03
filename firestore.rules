@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rsvps/{id} {
+      // أي ضيف يقدر يسجّل ردّه (بشروط)، لكن ما يقدرش يقرأ أو يعدّل أو يمسح
+      allow create: if request.resource.data.keys().hasOnly(['name', 'attending', 'guests', 'lang', 'createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() < 80
+                    && request.resource.data.attending is bool
+                    && request.resource.data.guests is int
+                    && request.resource.data.guests >= 0
+                    && request.resource.data.guests <= 10
+                    && request.resource.data.createdAt == request.time;
+      // القراءة للأدمن فقط (مسجّل دخول)
+      allow read: if request.auth != null;
+      allow update, delete: if false;
+    }
+  }
+}
