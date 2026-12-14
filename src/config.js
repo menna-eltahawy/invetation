@@ -11,14 +11,14 @@ export const config = {
   // الصيغة: سنة-شهر-يومTساعة:دقيقة (بتوقيت مصر +02:00)
   // الساعة 19:00 = 7 مساءً (عدّليها للوقت الحقيقي)
   eventDate: "2027-01-15T19:00:00+02:00",
-  timeText: { ar: "الساعة 4:00 مساءً", en: "at 4:00 PM" },
+  timeText: { ar: "الساعة 3:00 مساءً", en: "at 3:00 PM" },
 
   // القاعة
   venue: { ar: "قاعة ريحانة", en: "Rihana Hall" },
   mapsUrl: "https://maps.app.goo.gl/SG7PiJeicaSYzEoS7",
 
   // الأغنية: حطي الملف في public/music/song.mp3
-  songPath: "music/song.mp3",
+  songPath: "music/song.mpeg",
 
   // كلمة سر لصفحة الأدمن في وضع التجربة فقط (مش بتتستخدم مع Firebase)
   demoAdminPassword: "Mw2102002@Q$",

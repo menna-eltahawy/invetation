@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { config } from "../config.js";
 import Countdown from "./Countdown.jsx";
 import Calendar from "./Calendar.jsx";
@@ -23,8 +23,76 @@ const Divider = () => (
   </div>
 );
 
+const SCROLL_SPEED = 55; // بكسل في الثانية — عدّليها لو عايزاه أبطأ أو أسرع
+const SCROLL_DELAY = 1800; // مهلة قبل ما يبدأ النزول (ms)
+
+// نزول تلقائي هادي للدعوة؛ بيقف لو الضيف لمس الشاشة أو سكرول بنفسه
+function useAutoScroll(enabled) {
+  const [running, setRunning] = useState(enabled);
+  const runningRef = useRef(running);
+  runningRef.current = running;
+
+  useEffect(() => {
+    if (!running) return;
+    let raf = 0;
+    let pos = window.scrollY;
+    let last = 0;
+    const stop = () => setRunning(false);
+
+    const step = (now) => {
+      if (!last) last = now;
+      const dt = Math.min(now - last, 64) / 1000;
+      last = now;
+      // لو الصفحة اتحركت بغير إرادتنا يبقى الضيف سكرول بنفسه
+      if (Math.abs(window.scrollY - pos) > 3) return stop();
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (pos >= max - 1) return stop();
+      pos = Math.min(pos + SCROLL_SPEED * dt, max);
+      window.scrollTo(0, pos);
+      raf = requestAnimationFrame(step);
+    };
+
+    const onTouch = (e) => {
+      if (e.target.closest && e.target.closest(".top-tools")) return;
+      stop();
+    };
+    const onKey = (e) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) stop();
+    };
+
+    const timer = setTimeout(() => {
+      pos = window.scrollY;
+      raf = requestAnimationFrame(step);
+    }, pos === 0 ? SCROLL_DELAY : 0);
+
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [running]);
+
+  return [running, setRunning];
+}
+
 export default function Invitation({ lang, setLang, t, guestName, muted, toggleMute, hasAudio }) {
   const [rsvpOpen, setRsvpOpen] = useState(false);
+  const reduceMotion =
+    typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const [autoScroll, setAutoScroll] = useAutoScroll(!reduceMotion);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  // وقف النزول التلقائي لما نافذة تأكيد الحضور تتفتح
+  useEffect(() => {
+    if (rsvpOpen) setAutoScroll(false);
+  }, [rsvpOpen, setAutoScroll]);
+
   const date = new Date(config.eventDate);
   const dayName = t.weekdaysFull[date.getDay()];
   const dateText =
@@ -39,6 +107,14 @@ export default function Invitation({ lang, setLang, t, guestName, muted, toggleM
       <div className="top-tools">
         <button onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
           {lang === "ar" ? "EN" : "عربي"}
+        </button>
+        <button
+          className="auto-btn"
+          onClick={() => setAutoScroll((v) => !v)}
+          aria-label={autoScroll ? t.autoScrollOn : t.autoScrollOff}
+          title={autoScroll ? t.autoScrollOn : t.autoScrollOff}
+        >
+          {autoScroll ? "⏸" : "▶"}
         </button>
         {hasAudio && (
           <button onClick={toggleMute} aria-label={muted ? t.unmute : t.mute}>
@@ -88,7 +164,7 @@ export default function Invitation({ lang, setLang, t, guestName, muted, toggleM
           <h3 className="section-title">{t.venueTitle}</h3>
           <p className="venue-name">{config.venue[lang]}</p>
           <a className="btn-solid" href={config.mapsUrl} target="_blank" rel="noopener noreferrer">
-            🗺️ {t.openMap}
+            📍 {t.openMap}
           </a>
         </Reveal>
 

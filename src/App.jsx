@@ -17,7 +17,7 @@ function useHashRoute() {
 
 export default function App() {
   const hash = useHashRoute();
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = useState("ar");
   const [guestName, setGuestName] = useState(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("guest");
     return fromUrl || localStorage.getItem("guest_name") || "";

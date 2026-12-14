@@ -68,7 +68,7 @@ h1, h2, h3, p { margin: 0; }
   font-family: var(--f-ar-head); font-size: 40px; color: var(--cream); font-weight: 700;
 }
 html[lang="en"] .gate-title { font-family: var(--f-script); font-weight: 400; font-size: 52px; }
-.gate-hint { color: #e4dcb8; font-size: 14px; margin: 6px 0 18px; line-height: 1.7; }
+.gate-hint { color: #e4dcb8; font-size: 14px; margin: 6px 0 14px; line-height: 1.7; }
 
 .gate-input {
   width: 100%; max-width: 300px; padding: 13px 18px; border-radius: 999px;
@@ -88,7 +88,7 @@ html[lang="en"] .gate-title { font-family: var(--f-script); font-weight: 400; fo
 .envelope {
   --w: min(330px, 84vw);
   position: relative; width: var(--w); height: calc(var(--w) * 0.68);
-  margin: 90px 0 26px; padding: 0; border: 0; background: none;
+  margin: 78px 0 22px; padding: 0; border: 0; background: none;
   filter: drop-shadow(0 18px 26px rgba(0,0,0,.35));
   animation: floaty 3.2s ease-in-out infinite;
   -webkit-tap-highlight-color: transparent;
@@ -135,6 +135,62 @@ html[lang="en"] .env-card-names { font-family: var(--f-script); font-weight: 400
 
 .gate-tap { color: #e4dcb8; font-size: 14px; letter-spacing: .3px; }
 
+/* ── خطوات فتح الدعوة ── */
+.steps { list-style: none; margin: 0 0 16px; padding: 0; width: 100%; max-width: 340px; display: grid; gap: 8px; }
+.step {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: start;
+  padding: 9px 12px; border-radius: 14px; color: #e4dcb8; font-size: 14px; line-height: 1.5;
+  background: rgba(0,0,0,.12); border: 1.5px solid transparent;
+  transition: background .3s, opacity .3s, border-color .3s;
+}
+.step small { opacity: .75; font-size: 12px; }
+.step-num {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(246,239,221,.22); color: var(--cream); font-weight: 700; font-size: 13px; font-family: var(--f-en);
+}
+.step.active { background: rgba(246,239,221,.2); border-color: var(--cream); color: #fff; font-weight: 700; }
+.step.active .step-num { background: var(--cream); color: var(--olive-dark); animation: pulseNum 1.4s ease-in-out infinite; }
+.step.done .step-num { background: #b9d38a; color: #2f4a10; }
+.step.done { opacity: .85; }
+.step.wait { opacity: .55; }
+.step-langs { display: flex; margin-inline-start: auto; background: rgba(0,0,0,.2); border-radius: 999px; padding: 3px; }
+.step-langs button { border: 0; background: transparent; color: #efe9cc; padding: 5px 12px; border-radius: 999px; font-size: 13px; }
+.step-langs button.on { background: var(--cream); color: var(--olive-dark); font-weight: 700; }
+@keyframes pulseNum { 50% { transform: scale(1.18); } }
+
+.gate-input.need { border-color: var(--cream); animation: glowIn 1.8s ease-in-out infinite; }
+.gate-input.need:focus { animation: none; }
+@keyframes glowIn { 50% { box-shadow: 0 0 0 6px rgba(246,239,221,.22); } }
+
+/* مؤشر "اضغط هنا" فوق الختم */
+.tap-hint {
+  position: absolute; left: 50%; top: 52%; z-index: 6; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; opacity: .45; transition: opacity .3s;
+}
+.tap-hint.ready { opacity: 1; }
+.tap-hint::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 46px; height: 46px; border-radius: 50%;
+  transform: translate(-50%, -50%); border: 2px solid var(--gold);
+  animation: ring 1.6s ease-out infinite;
+}
+.tap-hint.ready::before { border-color: #fff; }
+.tap-finger { font-size: 30px; margin-top: 22px; transform: translateX(-50%); animation: tapBob 1.1s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.tap-label {
+  margin-top: 2px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 700;
+  background: var(--cream); color: var(--olive-dark); padding: 3px 10px; border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.3);
+}
+@keyframes ring { 0% { transform: translate(-50%,-50%) scale(.9); opacity: .9; } 100% { transform: translate(-50%,-50%) scale(2); opacity: 0; } }
+@keyframes tapBob { 50% { margin-top: 12px; } }
+
+.open-btn {
+  border: 0; border-radius: 999px; padding: 13px 34px; font-size: 16px; font-weight: 700;
+  background: rgba(246,239,221,.35); color: var(--olive-dark); transition: background .3s, transform .2s;
+}
+.open-btn.ready { background: var(--cream); box-shadow: 0 6px 16px rgba(0,0,0,.3); animation: pulseBtn 1.6s ease-in-out infinite; }
+.open-btn:disabled { animation: none; opacity: .6; }
+@keyframes pulseBtn { 50% { transform: scale(1.06); } }
+
 /* ───────────── الدعوة ───────────── */
 .invite { min-height: 100vh; position: relative; padding: 20px 12px 48px; animation: fadeIn .9s ease; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -142,6 +198,7 @@ html[lang="en"] .env-card-names { font-family: var(--f-script); font-weight: 400
 .top-tools {
   position: fixed; top: 12px; inset-inline-start: 12px; z-index: 20; display: flex; gap: 8px;
 }
+.top-tools button.auto-btn { font-size: 15px; }
 .top-tools button {
   height: 38px; min-width: 38px; padding: 0 12px; border-radius: 999px; border: 0;
   background: rgba(246,239,221,.92); color: var(--olive-dark); font-weight: 700; font-size: 13px;
@@ -193,8 +250,10 @@ html[lang="en"] .event-name { font-family: var(--f-en); font-weight: 600; }
 .divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
 .divider em { color: var(--gold); font-style: normal; font-size: 14px; }
 
-.verse { font-family: var(--f-ar-head) !important; font-style: normal !important; font-size: 19px; line-height: 2; color: var(--ink); padding: 0 6px; }
-.verse-ref { font-family: var(--f-ar); font-size: 13px; color: var(--muted); margin-top: 6px; }
+.verse { font-family: var(--f-ar-head); font-size: 19px; line-height: 2; color: var(--ink); padding: 0 6px; }
+html[lang="en"] .verse { font-family: var(--f-en); font-style: italic; font-size: 18px; line-height: 1.7; }
+.verse-ref { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
 .section-title { font-family: var(--f-ar-head); font-size: 22px; color: var(--olive-dark); margin-bottom: 14px; }
 html[lang="en"] .section-title { font-family: var(--f-en); font-weight: 600; font-size: 24px; }
 
