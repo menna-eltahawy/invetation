@@ -76,8 +76,8 @@ export const dict = {
     inviteLine: "With love and joy, we invite you to our",
     eventName: "Henna & Katb Ketab Celebration",
     verse:
-      "And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them, and He placed between you affection and mercy.",
-    verseRef: "Quran 30:21",
+      "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
+    verseRef: "سورة الروم - آية 21",
     countdownTitle: "The celebration begins in",
     days: "Days",
     hours: "Hours",
